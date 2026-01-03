@@ -1,95 +1,110 @@
-import { ShoppingCart, User, Search, Package, Menu, X } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom'; // Import useNavigate
+import { Link, useNavigate } from 'react-router-dom';
+import { ShoppingBag, Search, User, Menu, X, Package } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Header() {
   const { cart } = useCart();
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
 
+  useEffect(() => {
+    const handleScroll = () => { setIsScrolled(window.scrollY > 20); };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // --- SEARCH FUNCTION ---
   const handleSearch = (e) => {
     if (e.key === 'Enter') {
-      // Navigate to products page with search query
-      navigate(`/products?search=${searchTerm}`);
-      setSearchTerm(''); // Clear input
+        // Navigate to products page with search query
+        navigate(`/products?search=${searchValue}`);
+        setMobileMenuOpen(false);
     }
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="bg-primary text-white p-2 rounded-lg group-hover:rotate-12 transition">
-            <ShoppingBag size={20} />
-          </div>
-          <span className="text-2xl font-bold bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
-            ShopLux
-          </span>
-        </Link>
+    <>
+      <div className="bg-[#3D3A37] text-[#E6D4B9] text-center text-xs py-2 uppercase tracking-widest font-bold">
+        Free Shipping on all organic orders over $75
+      </div>
 
-        {/* Search Bar - Professional & Functional */}
-        <div className="hidden md:flex items-center bg-gray-50 border border-gray-200 rounded-full px-4 py-2.5 w-1/3 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
-          <Search size={18} className="text-gray-400" />
-          <input 
-            type="text" 
-            placeholder="Search for products, brands and more..." 
-            className="bg-transparent border-none outline-none ml-3 w-full text-sm text-gray-700 placeholder-gray-400"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={handleSearch}
-          />
-        </div>
+      <header className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-3' : 'bg-[#FDFBF7] py-5'}`}>
+        <div className="container mx-auto px-6 flex items-center justify-between">
+          
+          <button className="md:hidden text-stone-800" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X size={24}/> : <Menu size={24}/>}
+          </button>
 
-        {/* Icons */}
-        <div className="flex items-center gap-6">
-          <Link to="/orders" className="hidden md:flex flex-col items-center text-gray-500 hover:text-primary transition gap-1">
-            <Package size={20} />
-            <span className="text-[10px] font-semibold uppercase tracking-wide">Orders</span>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600 tracking-wide">
+            <Link to="/products" className="hover:text-stone-900 transition">Shop</Link>
+            <Link to="/products?cat=skincare" className="hover:text-stone-900 transition">Skincare</Link>
+            <Link to="/products?cat=body" className="hover:text-stone-900 transition">Body</Link>
+            <Link to="/about" className="hover:text-stone-900 transition">Our Story</Link>
+          </nav>
+
+          <Link to="/" className="text-3xl font-serif font-medium text-stone-900 tracking-tight text-center md:absolute md:left-1/2 md:-translate-x-1/2">
+            PURA<span className="text-[#B08968]">.</span>
           </Link>
 
-          <Link to="/cart" className="relative text-gray-500 hover:text-primary transition">
-            <ShoppingCart size={24} />
-            {cart.length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold border-2 border-white">
-                {cart.length}
-              </span>
-            )}
-          </Link>
-
-          <Link to="/profile" className="text-gray-500 hover:text-primary transition">
-            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center border border-gray-200">
-                <User size={18} />
+          <div className="flex items-center gap-5">
+            
+            {/* ACTIVE SEARCH INPUT */}
+            <div className="hidden sm:flex items-center border border-stone-200 rounded-full px-3 py-1.5 bg-stone-50 focus-within:border-[#B08968] focus-within:ring-1 focus-within:ring-[#B08968] transition group">
+                <Search size={16} className="text-stone-400 group-focus-within:text-[#B08968]" />
+                <input 
+                    type="text" 
+                    placeholder="Search..." 
+                    className="bg-transparent border-none outline-none text-sm ml-2 w-24 focus:w-40 transition-all text-stone-600 placeholder:text-stone-400"
+                    value={searchValue}
+                    onChange={(e) => setSearchValue(e.target.value)}
+                    onKeyDown={handleSearch}
+                />
             </div>
-          </Link>
+            
+            <Link to="/orders" title="My Orders" className="text-stone-600 hover:text-stone-900 transition hidden sm:block">
+                <Package size={20} strokeWidth={1.5} />
+            </Link>
+            
+            <Link to="/profile" className="text-stone-600 hover:text-stone-900 transition hidden sm:block">
+               <User size={20} strokeWidth={1.5} />
+            </Link>
 
-           {/* Mobile Menu Button */}
-           <button className="md:hidden text-gray-600" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-             {isMobileMenuOpen ? <X /> : <Menu />}
-           </button>
+            <Link to="/cart" className="relative text-stone-800 hover:text-[#B08968] transition">
+              <ShoppingBag size={22} strokeWidth={1.5} />
+              {cart.length > 0 && (
+                 <span className="absolute -top-1 -right-1 bg-[#B08968] text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">
+                   {cart.length}
+                 </span>
+              )}
+            </Link>
+          </div>
         </div>
-      </div>
-      
-      {/* Mobile Search (Visible only on mobile) */}
-      <div className={`md:hidden px-4 pb-4 ${isMobileMenuOpen ? 'block' : 'hidden'}`}>
-        <input 
-            type="text" 
-            placeholder="Search..." 
-            className="w-full bg-gray-50 border p-2 rounded-lg"
-            onKeyDown={handleSearch}
-            onChange={(e) => setSearchTerm(e.target.value)}
-        />
-        <div className="mt-4 flex flex-col gap-2">
-            <Link to="/orders" className="py-2 text-gray-600">My Orders</Link>
-            <Link to="/products" className="py-2 text-gray-600">All Products</Link>
-        </div>
-      </div>
-    </header>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+           <div className="md:hidden absolute top-full left-0 w-full bg-white border-b border-stone-100 p-6 flex flex-col gap-4 shadow-xl animate-fade-in-down">
+              {/* Mobile Search Input */}
+              <div className="flex items-center border border-stone-200 rounded-lg px-3 py-2 bg-stone-50">
+                  <Search size={18} className="text-stone-400" />
+                  <input 
+                    type="text" 
+                    placeholder="Search products..." 
+                    className="bg-transparent border-none outline-none text-sm ml-2 w-full text-stone-600"
+                    value={searchValue}
+                    onChange={(e) => setSearchValue(e.target.value)}
+                    onKeyDown={handleSearch}
+                  />
+              </div>
+
+              <Link to="/products" onClick={() => setMobileMenuOpen(false)} className="text-lg font-serif text-stone-800 border-b pb-2">Shop All</Link>
+              <Link to="/orders" onClick={() => setMobileMenuOpen(false)} className="text-lg font-serif text-stone-800 border-b pb-2">My Orders</Link>
+              <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="text-lg font-serif text-stone-800 border-b pb-2">Our Story</Link>
+           </div>
+        )}
+      </header>
+    </>
   );
 }
-
-// Helper icon component needed for logo
-import { ShoppingBag } from 'lucide-react';

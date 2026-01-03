@@ -1,61 +1,69 @@
-import { ShoppingCart, Eye } from 'lucide-react';
+import { Star, ShoppingBag, Heart } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
-  const navigate = useNavigate();
 
   const handleAddToCart = (e) => {
     e.preventDefault();
     addToCart(product);
+    toast.success("Added to your beauty bag");
   };
 
   return (
-    <Link to={`/product/${product.id}`} className="group bg-white rounded-lg border border-gray-100 hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col h-full relative">
-      
-      {/* Discount Badge (Mock) */}
-      <div className="absolute top-2 left-2 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-sm">
-        -20%
-      </div>
-
-      {/* Image Container */}
-      <div className="relative h-48 overflow-hidden bg-gray-50">
-        <img 
-          src={product.image} 
-          alt={product.name} 
-          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-        />
+    <Link to={`/product/${product.id}`} className="group block">
+      <div className="relative bg-white rounded-t-[2rem] rounded-b-md overflow-hidden transition-all duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         
-        {/* Hover Action Overlay */}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 gap-2">
+        {/* Image Container */}
+        <div className="relative aspect-[3/4] overflow-hidden bg-[#FDFBF7]">
+          <img 
+            src={product.image} 
+            alt={product.name} 
+            className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105 mix-blend-multiply" 
+          />
+          
+          {/* Quick Action Buttons (Appear on Hover) */}
+          <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-3 translate-y-10 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
             <button 
                 onClick={handleAddToCart}
-                className="bg-white text-gray-900 p-2 rounded-full hover:bg-primary hover:text-white transition transform hover:scale-110"
+                className="bg-stone-800 text-white p-3 rounded-full hover:bg-stone-700 transition shadow-lg"
                 title="Add to Cart"
             >
-                <ShoppingCart size={18} />
+                <ShoppingBag size={18} />
             </button>
-            <div className="bg-white text-gray-900 p-2 rounded-full hover:bg-primary hover:text-white transition transform hover:scale-110">
-                <Eye size={18} />
-            </div>
+            <button className="bg-white text-stone-800 p-3 rounded-full hover:bg-rose-50 transition shadow-lg border border-stone-100">
+                <Heart size={18} />
+            </button>
+          </div>
+
+          {/* New Tag */}
+          <span className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm text-[10px] font-bold tracking-widest uppercase px-2 py-1 text-stone-600 rounded-sm">
+            Pure
+          </span>
         </div>
-      </div>
-      
-      {/* Content - Compact Padding */}
-      <div className="p-3 flex flex-col flex-grow">
-        <p className="text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-wider">{product.category}</p>
-        <h3 className="font-medium text-gray-800 text-sm mb-1 truncate leading-tight group-hover:text-primary">{product.name}</h3>
-        
-        <div className="mt-auto pt-2 flex items-center justify-between">
-           <div className="flex flex-col">
-             <span className="text-xs text-gray-400 line-through">${(product.price * 1.2).toFixed(2)}</span>
-             <span className="text-lg font-bold text-gray-900">${product.price}</span>
-           </div>
-           <div className="flex text-yellow-400 text-xs">
-             {'★'.repeat(Math.round(product.rating))}
-             <span className="text-gray-300">{'★'.repeat(5 - Math.round(product.rating))}</span>
-           </div>
+
+        {/* Product Info */}
+        <div className="p-5 text-center">
+            <div className="flex justify-center gap-0.5 mb-2 text-[#C6A87C]">
+                {[...Array(5)].map((_, i) => (
+                    <Star key={i} size={10} fill={i < product.rating ? "currentColor" : "none"} strokeWidth={i < product.rating ? 0 : 1} />
+                ))}
+            </div>
+            
+            <h3 className="font-serif text-lg text-stone-800 font-medium leading-tight mb-1 group-hover:text-[#B08968] transition-colors">
+                {product.name}
+            </h3>
+            
+            <p className="text-xs text-stone-400 uppercase tracking-wide mb-3">{product.category}</p>
+            
+            <div className="flex items-center justify-center gap-3">
+                <span className="font-medium text-stone-900">${product.price}</span>
+                {product.oldPrice && (
+                    <span className="text-sm text-stone-300 line-through decoration-stone-300">${product.oldPrice}</span>
+                )}
+            </div>
         </div>
       </div>
     </Link>
